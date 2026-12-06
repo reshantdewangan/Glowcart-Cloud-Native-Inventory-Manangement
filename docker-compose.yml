@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: glowcart-postgres
+    environment:
+      POSTGRES_DB: glowcart
+      POSTGRES_USER: glowcart_user
+      POSTGRES_PASSWORD: glowcart_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glowcart_user -d glowcart"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  product-service:
+    build:
+      context: .
+      dockerfile: services/product_service/Dockerfile
+    container_name: glowcart-product-service
+    environment:
+      DATABASE_URL: postgresql://glowcart_user:glowcart_password@postgres:5432/glowcart
+      INVENTORY_SERVICE_URL: http://inventory-service:8002
+      JWT_SECRET: glowcart-dev-secret-key-change-in-prod
+      INTERNAL_SERVICE_KEY: glowcart-internal-key
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: services/inventory_service/Dockerfile
+    container_name: glowcart-inventory-service
+    environment:
+      DATABASE_URL: postgresql://glowcart_user:glowcart_password@postgres:5432/glowcart
+      PRODUCT_SERVICE_URL: http://product-service:8001
+      JWT_SECRET: glowcart-dev-secret-key-change-in-prod
+      INTERNAL_SERVICE_KEY: glowcart-internal-key
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order_service/Dockerfile
+    container_name: glowcart-order-service
+    environment:
+      DATABASE_URL: postgresql://glowcart_user:glowcart_password@postgres:5432/glowcart
+      PRODUCT_SERVICE_URL: http://product-service:8001
+      INVENTORY_SERVICE_URL: http://inventory-service:8002
+      JWT_SECRET: glowcart-dev-secret-key-change-in-prod
+      INTERNAL_SERVICE_KEY: glowcart-internal-key
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: glowcart-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - product-service
+      - inventory-service
+      - order-service
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: glowcart-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - product-service
+      - inventory-service
+      - order-service
+
+volumes:
+  postgres_data:

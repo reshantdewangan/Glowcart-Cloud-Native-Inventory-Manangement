@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management &mdash; GlowCart Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+  <div id="gc-navbar"></div>
+
+  <main class="container my-4 my-md-5">
+    <div class="mb-3">
+      <span class="text-uppercase small fw-semibold" style="color:var(--gc-rose-dark);">Warehouse Control</span>
+      <h1 class="h2 mb-0">Inventory &amp; Stock Operations</h1>
+    </div>
+
+    <div id="gc-admin-subnav"></div>
+
+    <div class="row g-4 mb-4">
+      <!-- Stock Adjustment Form -->
+      <div class="col-lg-4">
+        <div class="gc-static-card p-4">
+          <h2 class="h5 mb-3">Stock-In / Stock-Out</h2>
+          <form id="stock-form" class="vstack gap-3">
+            <div>
+              <label class="form-label small fw-semibold">Product</label>
+              <select id="s-product" class="form-select form-select-sm" required></select>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Operation</label>
+              <select id="s-op" class="form-select form-select-sm">
+                <option value="in">Stock-In (Replenish)</option>
+                <option value="out">Stock-Out (Adjustment / Damage)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Quantity</label>
+              <input type="number" id="s-qty" class="form-control form-control-sm" min="1" value="10" required />
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Reference Note</label>
+              <input type="text" id="s-note" class="form-control form-control-sm" placeholder="e.g. Supplier PO #104" />
+            </div>
+            <button type="submit" class="btn btn-gc btn-sm">Apply Stock Update</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Current Stock Levels -->
+      <div class="col-lg-8">
+        <div class="gc-static-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Live Inventory Levels</h2>
+            <span class="small text-muted" id="inv-summary"></span>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle small mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Available</th>
+                  <th>Threshold</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="inv-body">
+                <tr><td colspan="5" class="text-center text-muted py-3">Loading inventory...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="gc-static-card p-4">
+      <h2 class="h5 mb-3">Inventory Transaction Audit Log</h2>
+      <div class="table-responsive">
+        <table class="table align-middle small mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Change</th>
+              <th>Balance After</th>
+              <th>Note</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="tx-body">
+            <tr><td colspan="7" class="text-center text-muted py-3">Loading transactions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="gc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script>
+    GlowUI.renderNavbar("admin");
+    GlowUI.renderFooter();
+    GlowUI.renderAdminSubnav("inventory");
+
+    if (GlowUI.requireAuth(true)) {
+      loadInventory();
+    }
+
+    async function loadInventory() {
+      try {
+        const [invRes, txRes] = await Promise.all([GlowAPI.getInventory(), GlowAPI.getTransactions()]);
+        const list = invRes.inventory || [];
+        document.getElementById("inv-summary").textContent =
+          `Total Stock: ${invRes.total_available_stock} | Low-Stock Alerts: ${invRes.low_stock_count}`;
+
+        document.getElementById("s-product").innerHTML = list
+          .map((i) => `<option value="${i.product_id}">${GlowUI.escapeHtml(i.product_name)} (${i.quantity_available})</option>`)
+          .join("");
+
+        document.getElementById("inv-body").innerHTML = list
+          .map(
+            (i) => `
+            <tr>
+              <td class="fw-semibold">${GlowUI.escapeHtml(i.product_name)}</td>
+              <td>${GlowUI.escapeHtml(i.category_name)}</td>
+              <td class="fw-bold">${i.quantity_available}</td>
+              <td>${i.low_stock_threshold}</td>
+              <td>
+                ${i.is_out_of_stock
+                  ? `<span class="badge bg-danger">Out of Stock</span>`
+                  : i.is_low_stock
+                    ? `<span class="badge bg-warning text-dark">Low Stock Alert</span>`
+                    : `<span class="badge bg-success-subtle text-success">Healthy</span>`}
+              </td>
+            </tr>
+          `
+          )
+          .join("");
+
+        const txs = txRes.transactions || [];
+        document.getElementById("tx-body").innerHTML = txs
+          .map(
+            (t) => `
+            <tr>
+              <td>#${t.id}</td>
+              <td>${GlowUI.escapeHtml(t.product_name)}</td>
+              <td><span class="badge text-bg-light border">${GlowUI.escapeHtml(t.change_type)}</span></td>
+              <td class="fw-bold ${t.quantity_change >= 0 ? "text-success" : "text-danger"}">
+                ${t.quantity_change >= 0 ? `+${t.quantity_change}` : t.quantity_change}
+              </td>
+              <td>${t.balance_after}</td>
+              <td>${GlowUI.escapeHtml(t.reference_note)}</td>
+              <td class="text-muted">${GlowUI.escapeHtml(t.created_at)}</td>
+            </tr>
+          `
+          )
+          .join("");
+      } catch (err) {
+        GlowUI.toast(err.message, "error");
+      }
+    }
+
+    document.getElementById("stock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        product_id: Number(document.getElementById("s-product").value),
+        quantity: Number(document.getElementById("s-qty").value),
+        reference_note: document.getElementById("s-note").value.trim(),
+      };
+      const op = document.getElementById("s-op").value;
+      try {
+        if (op === "in") {
+          await GlowAPI.stockIn(payload);
+          GlowUI.toast("Stock replenished!");
+        } else {
+          await GlowAPI.stockOut(payload);
+          GlowUI.toast("Stock deducted.");
+        }
+        document.getElementById("s-note").value = "";
+        await loadInventory();
+      } catch (err) {
+        GlowUI.toast(err.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

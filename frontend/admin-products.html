@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Management &mdash; GlowCart Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+  <div id="gc-navbar"></div>
+
+  <main class="container my-4 my-md-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <span class="text-uppercase small fw-semibold" style="color:var(--gc-rose-dark);">Catalog Admin</span>
+        <h1 class="h2 mb-0">Products &amp; Categories</h1>
+      </div>
+    </div>
+
+    <div id="gc-admin-subnav"></div>
+
+    <div class="row g-4">
+      <!-- Add / Edit Product Form -->
+      <div class="col-lg-5">
+        <div class="gc-static-card p-4 mb-4">
+          <h2 class="h5 mb-3" id="prod-form-title">Add New Cosmetics Product</h2>
+          <form id="product-form" class="vstack gap-2">
+            <input type="hidden" id="p-id" />
+            <div>
+              <label class="form-label small fw-semibold mb-1">Product Name</label>
+              <input type="text" id="p-name" class="form-control form-control-sm" required />
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Brand</label>
+                <input type="text" id="p-brand" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Category</label>
+                <select id="p-category" class="form-select form-select-sm" required></select>
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Price ($)</label>
+                <input type="number" id="p-price" step="0.01" min="0.5" class="form-control form-control-sm" required />
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Discount ($)</label>
+                <input type="number" id="p-discount" step="0.01" min="0.5" class="form-control form-control-sm" placeholder="Optional" />
+              </div>
+              <div class="col-4" id="initial-stock-wrap">
+                <label class="form-label small fw-semibold mb-1">Init Stock</label>
+                <input type="number" id="p-stock" min="0" value="25" class="form-control form-control-sm" />
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Size / Volume</label>
+                <input type="text" id="p-volume" class="form-control form-control-sm" placeholder="e.g. 50 ml" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold mb-1">Skin Type</label>
+                <select id="p-skin" class="form-select form-select-sm">
+                  <option value="All Skin Types">All Skin Types</option>
+                  <option value="Dry">Dry</option>
+                  <option value="Oily">Oily</option>
+                  <option value="Sensitive">Sensitive</option>
+                  <option value="Combination">Combination</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold mb-1">Image URL</label>
+              <input type="text" id="p-image" class="form-control form-control-sm" value="/assets/images/vitamin-c-serum.svg" required />
+            </div>
+            <div>
+              <label class="form-label small fw-semibold mb-1">Ingredients</label>
+              <input type="text" id="p-ingredients" class="form-control form-control-sm" required placeholder="Aqua, Hyaluronic Acid, Glycerin..." />
+            </div>
+            <div>
+              <label class="form-label small fw-semibold mb-1">Description</label>
+              <textarea id="p-desc" rows="2" class="form-control form-control-sm" required></textarea>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <button type="submit" class="btn btn-gc btn-sm flex-grow-1" id="p-submit-btn">Save Product</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="p-cancel-btn">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Category Manager -->
+        <div class="gc-static-card p-4">
+          <h2 class="h5 mb-3">Categories</h2>
+          <form id="category-form" class="d-flex gap-2 mb-3">
+            <input type="text" id="cat-name" class="form-control form-control-sm" placeholder="New category name" required />
+            <button type="submit" class="btn btn-gc btn-sm">Add</button>
+          </form>
+          <ul class="list-group list-group-flush small" id="categories-list"></ul>
+        </div>
+      </div>
+
+      <!-- Product Table -->
+      <div class="col-lg-7">
+        <div class="gc-static-card p-4">
+          <h2 class="h5 mb-3">Catalog Items</h2>
+          <div class="table-responsive">
+            <table class="table align-middle small mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-products-body">
+                <tr><td colspan="5" class="text-center text-muted py-3">Loading products...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="gc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script>
+    GlowUI.renderNavbar("admin");
+    GlowUI.renderFooter();
+    GlowUI.renderAdminSubnav("products");
+
+    let allProducts = [];
+
+    if (GlowUI.requireAuth(true)) {
+      loadData();
+    }
+
+    async function loadData() {
+      const [catRes, prodRes] = await Promise.all([GlowAPI.getCategories(), GlowAPI.getProducts()]);
+      const categories = catRes.categories || [];
+      allProducts = prodRes.products || [];
+
+      const select = document.getElementById("p-category");
+      select.innerHTML = categories.map((c) => `<option value="${c.id}">${GlowUI.escapeHtml(c.name)}</option>`).join("");
+
+      const catList = document.getElementById("categories-list");
+      catList.innerHTML = categories
+        .map(
+          (c) => `
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><strong>${GlowUI.escapeHtml(c.name)}</strong> (${c.product_count} items)</span>
+            <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="removeCategory(${c.id})">&times;</button>
+          </li>
+        `
+        )
+        .join("");
+
+      const tbody = document.getElementById("admin-products-body");
+      tbody.innerHTML = allProducts
+        .map(
+          (p) => `
+          <tr>
+            <td>
+              <div class="fw-semibold">${GlowUI.escapeHtml(p.name)}</div>
+              <small class="text-muted">${GlowUI.escapeHtml(p.brand)} &bull; ${GlowUI.escapeHtml(p.size_volume)}</small>
+            </td>
+            <td>${GlowUI.escapeHtml(p.category_name)}</td>
+            <td>${GlowUI.money(p.effective_price)}</td>
+            <td><span class="badge ${p.is_low_stock ? "bg-danger" : "bg-success"}">${p.available_quantity}</span></td>
+            <td class="text-end">
+              <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="editProduct(${p.id})">Edit</button>
+              <button class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteProduct(${p.id})">Del</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function resetProductForm() {
+      document.getElementById("p-id").value = "";
+      document.getElementById("product-form").reset();
+      document.getElementById("p-image").value = "/assets/images/vitamin-c-serum.svg";
+      document.getElementById("prod-form-title").textContent = "Add New Cosmetics Product";
+      document.getElementById("initial-stock-wrap").classList.remove("d-none");
+      document.getElementById("p-cancel-btn").classList.add("d-none");
+    }
+
+    function editProduct(id) {
+      const p = allProducts.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("p-id").value = p.id;
+      document.getElementById("p-name").value = p.name;
+      document.getElementById("p-brand").value = p.brand;
+      document.getElementById("p-category").value = p.category_id;
+      document.getElementById("p-price").value = p.price;
+      document.getElementById("p-discount").value = p.discount_price ?? "";
+      document.getElementById("p-volume").value = p.size_volume;
+      document.getElementById("p-skin").value = p.skin_type;
+      document.getElementById("p-image").value = p.image_url;
+      document.getElementById("p-ingredients").value = p.ingredients;
+      document.getElementById("p-desc").value = p.description;
+      document.getElementById("prod-form-title").textContent = `Edit Product #${p.id}`;
+      document.getElementById("initial-stock-wrap").classList.add("d-none");
+      document.getElementById("p-cancel-btn").classList.remove("d-none");
+    }
+
+    document.getElementById("p-cancel-btn").onclick = resetProductForm;
+
+    document.getElementById("product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("p-id").value;
+      const discountVal = document.getElementById("p-discount").value;
+      const payload = {
+        name: document.getElementById("p-name").value.trim(),
+        brand: document.getElementById("p-brand").value.trim(),
+        category_id: Number(document.getElementById("p-category").value),
+        price: Number(document.getElementById("p-price").value),
+        discount_price: discountVal ? Number(discountVal) : null,
+        size_volume: document.getElementById("p-volume").value.trim(),
+        skin_type: document.getElementById("p-skin").value,
+        image_url: document.getElementById("p-image").value.trim(),
+        ingredients: document.getElementById("p-ingredients").value.trim(),
+        description: document.getElementById("p-desc").value.trim(),
+      };
+
+      try {
+        if (id) {
+          await GlowAPI.updateProduct(id, payload);
+          GlowUI.toast("Product updated!");
+        } else {
+          payload.initial_stock = Number(document.getElementById("p-stock").value || 0);
+          await GlowAPI.createProduct(payload);
+          GlowUI.toast("Product created!");
+        }
+        resetProductForm();
+        await loadData();
+      } catch (err) {
+        GlowUI.toast(err.message, "error");
+      }
+    });
+
+    async function deleteProduct(id) {
+      if (!confirm("Delete this product from the catalog?")) return;
+      try {
+        await GlowAPI.deleteProduct(id);
+        GlowUI.toast("Product deleted.");
+        await loadData();
+      } catch (err) {
+        GlowUI.toast(err.message, "error");
+      }
+    }
+
+    document.getElementById("category-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await GlowAPI.createCategory({ name: document.getElementById("cat-name").value.trim() });
+        document.getElementById("cat-name").value = "";
+        GlowUI.toast("Category added!");
+        await loadData();
+      } catch (err) {
+        GlowUI.toast(err.message, "error");
+      }
+    });
+
+    async function removeCategory(id) {
+      try {
+        await GlowAPI.deleteCategory(id);
+        GlowUI.toast("Category deleted.");
+        await loadData();
+      } catch (err) {
+        GlowUI.toast(err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>

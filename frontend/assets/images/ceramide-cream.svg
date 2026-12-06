@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F9ECEF"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="300" rx="24" fill="url(#g)"/>
+  <circle cx="245" cy="58" r="28" fill="#E8B4BC" fill-opacity="0.22"/>
+  <circle cx="54" cy="242" r="36" fill="#B56576" fill-opacity="0.12"/>
+  
+        <rect x="92" y="96" width="116" height="28" rx="8" fill="#B56576"/>
+        <rect x="84" y="124" width="132" height="114" rx="24" fill="#E8B4BC" stroke="#B56576" stroke-width="3"/>
+        <rect x="98" y="146" width="104" height="68" rx="10" fill="#FFFFFF" fill-opacity="0.9"/>
+        
+  <text x="150" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#2B2428">CERAMIDE</text>
+  <text x="150" y="186" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#B56576">BARRIER CREAM</text>
+  <text x="150" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7D6B73">GLOWCART</text>
+</svg>

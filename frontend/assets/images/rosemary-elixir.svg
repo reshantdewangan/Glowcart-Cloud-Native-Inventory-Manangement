@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF6F0"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="300" rx="24" fill="url(#g)"/>
+  <circle cx="245" cy="58" r="28" fill="#95C7A5" fill-opacity="0.22"/>
+  <circle cx="54" cy="242" r="36" fill="#3B7A57" fill-opacity="0.12"/>
+  
+        <rect x="132" y="54" width="36" height="28" rx="14" fill="#3B7A57"/>
+        <rect x="122" y="78" width="56" height="18" rx="4" fill="#2B2428"/>
+        <rect x="104" y="96" width="92" height="148" rx="18" fill="#95C7A5" stroke="#3B7A57" stroke-width="3"/>
+        <rect x="114" y="132" width="72" height="84" rx="8" fill="#FFFFFF" fill-opacity="0.88"/>
+        
+  <text x="150" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#2B2428">ROSEMARY</text>
+  <text x="150" y="186" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#3B7A57">SCALP ELIXIR</text>
+  <text x="150" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7D6B73">GLOWCART</text>
+</svg>

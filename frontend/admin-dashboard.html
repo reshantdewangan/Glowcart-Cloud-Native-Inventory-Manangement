@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard &mdash; GlowCart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+  <div id="gc-navbar"></div>
+
+  <main class="container my-4 my-md-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <span class="text-uppercase small fw-semibold" style="color:var(--gc-rose-dark);">Store Operations</span>
+        <h1 class="h2 mb-0">Admin Dashboard</h1>
+      </div>
+    </div>
+
+    <div id="gc-admin-subnav"></div>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg">
+        <div class="gc-kpi-card">
+          <div class="gc-kpi-label">Total Products</div>
+          <div class="gc-kpi-value" id="kpi-products">-</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="gc-kpi-card">
+          <div class="gc-kpi-label">Available Stock</div>
+          <div class="gc-kpi-value" id="kpi-stock">-</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="gc-kpi-card">
+          <div class="gc-kpi-label">Low-Stock Alerts</div>
+          <div class="gc-kpi-value text-danger" id="kpi-low">-</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="gc-kpi-card">
+          <div class="gc-kpi-label">Total Orders</div>
+          <div class="gc-kpi-value" id="kpi-orders">-</div>
+        </div>
+      </div>
+      <div class="col-12 col-lg">
+        <div class="gc-kpi-card">
+          <div class="gc-kpi-label">Total Sales Value</div>
+          <div class="gc-kpi-value text-success" id="kpi-sales">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Low-Stock Alerts -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="gc-static-card p-4 h-100">
+          <h2 class="h5 mb-3">Stock Units by Category</h2>
+          <canvas id="category-chart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="gc-static-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Low-Stock Products</h2>
+            <a href="/admin-inventory.html" class="small fw-semibold">Restock &rarr;</a>
+          </div>
+          <div id="low-stock-list" class="vstack gap-2">
+            <div class="text-muted small">Checking stock thresholds...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="gc-static-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Recent Orders</h2>
+        <a href="/admin-orders.html" class="small fw-semibold">Manage all &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 small">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody id="recent-orders-body">
+            <tr><td colspan="5" class="text-center text-muted py-3">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="gc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/common.js"></script>
+  <script>
+    GlowUI.renderNavbar("admin");
+    GlowUI.renderFooter();
+    GlowUI.renderAdminSubnav("dashboard");
+
+    function drawCategoryBarChart(categoryStock) {
+      const canvas = document.getElementById("category-chart");
+      const ctx = canvas.getContext("2d");
+      const entries = Object.entries(categoryStock);
+      const width = canvas.parentElement.clientWidth - 48;
+      canvas.width = Math.max(width, 280);
+      canvas.height = 220;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!entries.length) return;
+      const maxVal = Math.max(...entries.map(([, v]) => v), 10);
+      const barWidth = Math.min(72, (canvas.width - 60) / entries.length - 18);
+      const colors = ["#c96d84", "#c79c63", "#7aa899", "#9d7ec2"];
+
+      entries.forEach(([label, val], idx) => {
+        const x = 32 + idx * (barWidth + 24);
+        const barH = Math.round((val / maxVal) * 140);
+        const y = 175 - barH;
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = "#2b2428";
+        ctx.font = "600 12px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(val), x + barWidth / 2, y - 8);
+        ctx.fillStyle = "#76686e";
+        ctx.font = "500 11px Inter, sans-serif";
+        ctx.fillText(label, x + barWidth / 2, 198);
+      });
+    }
+
+    if (GlowUI.requireAuth(true)) {
+      (async () => {
+        try {
+          const [prodRes, invRes, lowRes, ordRes] = await Promise.all([
+            GlowAPI.getProducts(),
+            GlowAPI.getInventory(),
+            GlowAPI.getLowStock(),
+            GlowAPI.getAdminOrders(),
+          ]);
+
+          document.getElementById("kpi-products").textContent = String(prodRes.total_products);
+          document.getElementById("kpi-stock").textContent = String(invRes.total_available_stock);
+          document.getElementById("kpi-low").textContent = String(lowRes.count);
+          document.getElementById("kpi-orders").textContent = String(ordRes.total_orders);
+          document.getElementById("kpi-sales").textContent = GlowUI.money(ordRes.total_sales_value);
+
+          const catTotals = {};
+          (prodRes.products || []).forEach((p) => {
+            catTotals[p.category_name] = (catTotals[p.category_name] || 0) + Number(p.available_quantity || 0);
+          });
+          drawCategoryBarChart(catTotals);
+
+          const lowEl = document.getElementById("low-stock-list");
+          if (!lowRes.low_stock_items.length) {
+            lowEl.innerHTML = `<div class="alert alert-success py-2 mb-0 small">All products are comfortably stocked!</div>`;
+          } else {
+            lowEl.innerHTML = lowRes.low_stock_items
+              .map(
+                (item) => `
+                <div class="d-flex justify-content-between align-items-center p-2 rounded-3 border bg-danger-subtle">
+                  <div>
+                    <strong class="small">${GlowUI.escapeHtml(item.product_name)}</strong>
+                    <div class="text-muted" style="font-size:0.75rem;">Threshold: ${item.low_stock_threshold}</div>
+                  </div>
+                  <span class="badge bg-danger">${item.quantity_available} left</span>
+                </div>
+              `
+              )
+              .join("");
+          }
+
+          const tbody = document.getElementById("recent-orders-body");
+          const recent = (ordRes.orders || []).slice(0, 6);
+          tbody.innerHTML = recent.length
+            ? recent
+                .map(
+                  (o) => `
+                  <tr>
+                    <td class="fw-semibold">${GlowUI.escapeHtml(o.order_number)}</td>
+                    <td>${GlowUI.escapeHtml(o.customer_name || o.customer_email)}</td>
+                    <td>${GlowUI.escapeHtml(o.payment_method)}</td>
+                    <td><span class="badge text-bg-light border">${GlowUI.escapeHtml(o.status)}</span></td>
+                    <td class="text-end fw-semibold">${GlowUI.money(o.total_amount)}</td>
+                  </tr>
+                `
+                )
+                .join("")
+            : `<tr><td colspan="5" class="text-center text-muted py-3">No orders yet.</td></tr>`;
+        } catch (err) {
+          GlowUI.toast(err.message, "error");
+        }
+      })();
+    }
+  </script>
+</body>
+</html>

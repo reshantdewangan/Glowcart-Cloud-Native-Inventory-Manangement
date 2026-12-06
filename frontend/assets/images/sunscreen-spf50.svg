@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF8E7"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="300" rx="24" fill="url(#g)"/>
+  <circle cx="245" cy="58" r="28" fill="#F6D58E" fill-opacity="0.22"/>
+  <circle cx="54" cy="242" r="36" fill="#C98A3D" fill-opacity="0.12"/>
+  
+        <path d="M100 66 H200 L186 218 H114 Z" fill="#F6D58E" stroke="#C98A3D" stroke-width="3"/>
+        <rect x="128" y="218" width="44" height="24" rx="4" fill="#C98A3D"/>
+        <rect x="114" y="102" width="72" height="82" rx="8" fill="#FFFFFF" fill-opacity="0.88"/>
+        
+  <text x="150" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#2B2428">SPF 50+</text>
+  <text x="150" y="186" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#C98A3D">MATTE SHIELD</text>
+  <text x="150" y="203" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#7D6B73">GLOWCART</text>
+</svg>
