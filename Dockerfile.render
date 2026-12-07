@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+COPY requirements.render.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY run_local.py run_render.py ./
+COPY frontend/ ./frontend/
+COPY database/ ./database/
+COPY shared/ ./shared/
+COPY services/ ./services/
+
+EXPOSE 10000
+
+CMD ["python", "run_render.py"]

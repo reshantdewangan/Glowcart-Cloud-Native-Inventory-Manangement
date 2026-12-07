@@ -1,44 +1,16 @@
 services:
-
-  # 1. Product Service
   - type: web
-    name: glowcart-product
+    name: glowcart
     runtime: docker
-    dockerfilePath: ./services/product_service/Dockerfile
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
     dockerContext: .
-    plan: starter
-    region: singapore
-
-  # 2. Inventory Service
-  - type: web
-    name: glowcart-inventory
-    runtime: docker
-    dockerfilePath: ./services/inventory_service/Dockerfile
-    dockerContext: .
-    plan: starter
-    region: singapore
-
-  # 3. Order Service
-  - type: web
-    name: glowcart-order
-    runtime: docker
-    dockerfilePath: ./services/order_service/Dockerfile
-    dockerContext: .
-    plan: starter
-    region: singapore
-
-  # 4. Frontend
-  - type: web
-    name: glowcart-frontend
-    runtime: docker
-    dockerfilePath: ./frontend/Dockerfile
-    dockerContext: .
-    plan: starter
-    region: singapore
-
-databases:
-  - name: glowcart-db
-    databaseName: glowcart
-    user: glowcart_user
-    plan: basic-256mb
-    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SERVICE_KEY
+        sync: false

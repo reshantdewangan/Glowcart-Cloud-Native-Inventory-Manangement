@@ -1,0 +1,14 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+tests/
+load_testing/
+k8s/
+monitoring/
